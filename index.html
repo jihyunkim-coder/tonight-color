@@ -25,7 +25,9 @@
    LAYOUT: 넓으면 입력 왼쪽·칩 오른쪽, 좁으면 제목·칩·입력 순 */
 :root{color-scheme:dark;--bg:#0B0B0F;--panel:#15151c;--line:#2a2a35;--ink:#ecebf2;--mute:#9a98a8;--c:#7a5cff}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+html{overflow-x:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}body{overflow-x:clip;overscroll-behavior:none}
+html{touch-action:manipulation}
+body{position:relative;width:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 h1,h2,.cname{font-family:"Gowun Batang",serif;font-weight:700}
 button,input{font:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
@@ -73,7 +75,9 @@ button,input{font:inherit}
 .card.pop .sw{animation:ink 1s cubic-bezier(.2,.8,.2,1)}
 @keyframes ink{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
 .card.pop{box-shadow:0 30px 60px -20px rgba(0,0,0,.7),0 0 80px -10px var(--c)}
-#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#fx{position:fixed;top:0;left:0;width:100vw;height:100lvh;pointer-events:none;z-index:5;transform:translateZ(0)}
+.main,.col,.top{overflow-x:clip}
+
 .card{width:min(100%,400px);background:#f6f5f1;color:#16161c;border-radius:6px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06)}
 .card.pop{animation:pop .7s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes pop{from{transform:translateY(24px) rotate(-3deg);opacity:0}to{transform:none;opacity:1}}
@@ -207,7 +211,8 @@ const lum=hex=>{const c=[1,3,5].map(i=>{let v=parseInt(hex.slice(i,i+2),16)/255;
 /* 마법 이펙트: 떠다니는 별가루 + 소환 시 빨려드는 입자 + 터지는 불꽃 */
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv=$('fx'),cx=cv.getContext('2d');let W=0,H=0,DPR=1,P=[],casting=false;
-const resize=()=>{DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)};
+/* 주소창이 숨겨지거나 나타날 때(높이만 바뀔 때)는 캔버스를 다시 만들지 않음 → 스크롤 중 흔들림 방지 */
+const resize=()=>{const w=innerWidth,h=Math.max(innerHeight,document.documentElement.clientHeight,screen.height||0);if(w===W&&h<=H)return;DPR=Math.min(2,devicePixelRatio||1);W=w;H=Math.max(H,h);cv.width=W*DPR;cv.height=H*DPR;cv.style.height=H+'px';cx.setTransform(DPR,0,0,DPR,0,0)};
 resize();addEventListener('resize',resize);
 const curC=()=>getComputedStyle(document.documentElement).getPropertyValue('--c').trim()||'#7a5cff';
 const center=()=>{const r=$('card').getBoundingClientRect();return[r.left+r.width/2,r.top+r.width/2]};
