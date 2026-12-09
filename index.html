@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>오늘 밤의 당신 색</title>
+<meta name="description" content="컬러 네이밍의 흑마법사가 오늘 밤의 색과 이름을 지어 드립니다.">
+<meta name="theme-color" content="#0B0B0F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="오늘 밤 색">
+<meta property="og:title" content="오늘 밤의 당신 색">
+<meta property="og:description" content="컬러 네이밍의 흑마법사가 오늘 밤의 색과 이름을 지어 드립니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 장난스러운 흑마법사, 하지만 디자이너다운 단정함
+   IDEA: 팬톤 컬러칩 견본첩 — 사람마다 한 장씩 찢어 주는 색 견본
+   PICTURE: 크게 뜨는 컬러칩 한 장, 아래로 쌓이는 칩 컬렉션
+   COLOUR and TYPE: #0B0B0F 밤 잉크 + 소환된 색이 유일한 강조 / Gowun Batang 제목·색 이름, Plex Sans KR 본문
+   LAYOUT: 넓으면 입력 왼쪽·칩 오른쪽, 좁으면 제목·칩·입력 순 */
+:root{color-scheme:dark;--bg:#0B0B0F;--panel:#15151c;--line:#2a2a35;--ink:#ecebf2;--mute:#9a98a8;--c:#7a5cff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,.cname{font-family:"Gowun Batang",serif;font-weight:700}
+button,input{font:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:28px max(5vw,16px) 8px;max-width:1240px;margin:0 auto}
+.top h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.top p{margin:0;color:var(--mute)}
+.top b{color:var(--ink);font-weight:600}
+</style>
+<header class="top">
+  <h1>오늘 밤의 당신 색</h1>
+  <p>컬러 네이밍의 흑마법사 <b>#0B0B0F</b>가 당신에게 색 이름을 하나 지어 드립니다.</p>
+</header>
+
+<style>
+.main{max-width:1240px;margin:0 auto;padding:20px max(5vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.form{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;display:grid;gap:18px}
+.form label{display:block;font-weight:600;margin-bottom:8px}
+.form small{color:var(--mute);font-weight:400}
+.inp{width:100%;height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#0e0e14;color:var(--ink);font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{height:56px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:600;font-size:17px;cursor:pointer}
+.go:disabled{opacity:.6;cursor:wait}
+.note{font-size:13px;color:var(--mute);margin:0}
+.stage{display:grid;gap:14px;justify-items:center;position:relative;isolation:isolate}
+.ring{position:absolute;z-index:-1;top:50%;left:50%;width:min(130%,560px);aspect-ratio:1;translate:-50% -58%;color:var(--c);opacity:.35;pointer-events:none;transition:opacity .5s,color .6s;filter:drop-shadow(0 0 12px var(--c))}
+.ring svg{width:100%;height:100%;animation:spin 60s linear infinite}
+.ring .inner{transform-origin:50% 50%;animation:spin 40s linear infinite reverse}
+.stage.casting .ring{opacity:1}
+.stage.casting .ring svg{animation-duration:3s}
+.stage.casting .ring .inner{animation-duration:2s}
+@keyframes spin{to{rotate:360deg}}
+.stage.casting .card{animation:hover 1.2s ease-in-out infinite;filter:blur(1.5px) brightness(.85)}
+@keyframes hover{50%{transform:translateY(-10px) rotate(1deg)}}
+.sw{position:relative;overflow:hidden}
+.sw.reveal::after{content:"";position:absolute;inset:0;background:#fff;mix-blend-mode:overlay;animation:flash .9s ease-out forwards}
+@keyframes flash{from{opacity:1;clip-path:circle(0% at 50% 50%)}40%{opacity:.9;clip-path:circle(80% at 50% 50%)}to{opacity:0;clip-path:circle(100% at 50% 50%)}}
+.card.pop .sw{animation:ink 1s cubic-bezier(.2,.8,.2,1)}
+@keyframes ink{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
+.card.pop{box-shadow:0 30px 60px -20px rgba(0,0,0,.7),0 0 80px -10px var(--c)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.card{width:min(100%,400px);background:#f6f5f1;color:#16161c;border-radius:6px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06)}
+.card.pop{animation:pop .7s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{transform:translateY(24px) rotate(-3deg);opacity:0}to{transform:none;opacity:1}}
+.sw{aspect-ratio:1/1;background:var(--c);display:flex;align-items:flex-end;padding:18px;transition:background .6s}
+.sw span{font-size:13px;opacity:.85}
+.meta{padding:16px 18px 20px}
+.cname{font-size:clamp(26px,5vw,34px);line-height:1.1;margin:0 0 4px;text-wrap:balance}
+.hex{font-size:15px;color:#55535f;letter-spacing:.02em}
+.for{margin:12px 0 0;font-size:15px}
+.spell{margin:10px 0 0;padding-top:10px;border-top:1px solid #dddbd3;font-family:"Gowun Batang",serif;font-size:16px}
+.fort{margin:6px 0 0;font-size:15px;color:#3d3b46}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ghost{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.msg{min-height:20px;font-size:13px;color:var(--mute);margin:0;text-align:center}
+@media(max-width:760px){.main{grid-template-columns:minmax(0,1fr)}.stage{order:-1}}
+</style>
+<main class="main">
+  <form class="form" id="f">
+    <div>
+      <label for="nm">이름 또는 별명</label>
+      <input class="inp" id="nm" maxlength="20" placeholder="예: 김민지" autocomplete="off">
+    </div>
+    <div>
+      <label>오늘 밤 분위기 <small>(최대 2개)</small></label>
+      <div class="chips" id="vibes"></div>
+    </div>
+    <div>
+      <label for="hint">한마디 단서 <small>(선택)</small></label>
+      <input class="inp" id="hint" maxlength="40" placeholder="예: 오늘 빨간 목도리, 야근하고 옴">
+    </div>
+    <button class="go" id="go" type="submit">색 소환하기</button>
+    <p class="note" id="mode">흑마법사가 이름을 짓는 중입니다.</p>
+  </form>
+
+  <section class="stage" id="stage" aria-live="polite">
+    <div class="ring" aria-hidden="true">
+      <svg viewBox="0 0 200 200" fill="none" stroke="currentColor">
+        <circle cx="100" cy="100" r="96" stroke-width=".8"/>
+        <circle cx="100" cy="100" r="90" stroke-width=".4" stroke-dasharray="2 4"/>
+        <g class="inner">
+          <circle cx="100" cy="100" r="70" stroke-width=".6"/>
+          <polygon points="100,30 160.6,135 39.4,135" stroke-width=".6"/>
+          <polygon points="100,170 39.4,65 160.6,65" stroke-width=".6"/>
+          <circle cx="100" cy="100" r="40" stroke-width=".4" stroke-dasharray="1 3"/>
+        </g>
+        <g font-size="7" fill="currentColor" stroke="none" font-family="serif">
+          <text x="100" y="12" text-anchor="middle">#RRGGBB</text>
+          <text x="100" y="194" text-anchor="middle">HSL · LAB · CMYK</text>
+          <text x="6" y="103">R</text><text x="189" y="103">B</text>
+        </g>
+      </svg>
+    </div>
+    <article class="card" id="card">
+      <div class="sw" id="sw"><span id="swl">PANTONE® 아님 · 흑마법 인증</span></div>
+      <div class="meta">
+        <h2 class="cname" id="cn">달 없는 밤의 잉크</h2>
+        <div class="hex" id="hx">#0B0B0F</div>
+        <p class="for" id="who">흑마법사 본인의 색</p>
+        <p class="spell" id="sp">"검은색은 모든 색을 삼킨 뒤에야 조용해진다."</p>
+        <p class="fort" id="ft">2027 운세: 모든 시안이 한 번에 통과됩니다. (꿈에서)</p>
+      </div>
+    </article>
+    <div class="acts">
+      <button class="ghost" id="cp" type="button">문구 복사</button>
+      <button class="ghost" id="again" type="button">다시 소환</button>
+    </div>
+    <p class="msg" id="msg"></p>
+  </section>
+</main>
+
+<style>
+.col{max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 56px}
+.colh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:20px}
+.colh h2{font-size:24px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:16px}
+.mini{background:#f6f5f1;color:#16161c;border-radius:5px;overflow:hidden;border:0;padding:0;text-align:left;cursor:pointer}
+.mini i{display:block;aspect-ratio:4/3}
+.mini div{padding:8px 10px 10px}
+.mini b{display:block;font-family:"Gowun Batang",serif;font-size:15px;line-height:1.25}
+.mini small{font-size:13px;color:#55535f}
+.empty{color:var(--mute);margin:16px 0 0}
+</style>
+<section class="col">
+  <div class="colh">
+    <h2>오늘 밤 이름 붙인 색들</h2>
+    <button class="ghost" id="clr" type="button">모두 지우기</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty">아직 소환한 색이 없어요. 첫 손님의 색을 지어 주세요.</p>
+</section>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+{
+const $=id=>document.getElementById(id);
+const VIBES=['설렘','피곤','반짝','차분','장난','몽환','시크','따뜻','야근','기대'];
+const picked=new Set();
+let last=null,sample=null,busy=false;
+const KEY='colormage.v1';
+let hist=[];try{hist=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){hist=[]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(hist.slice(0,60)))}catch(e){}};
+
+$('vibes').innerHTML=VIBES.map(v=>`<button type="button" class="chip" aria-pressed="false" data-v="${v}">${v}</button>`).join('');
+$('vibes').addEventListener('click',e=>{
+  const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;
+  if(picked.has(v)){picked.delete(v)}else{if(picked.size>=2){const first=[...picked][0];picked.delete(first);$('vibes').querySelector(`[data-v="${first}"]`).setAttribute('aria-pressed','false')}picked.add(v)}
+  b.setAttribute('aria-pressed',picked.has(v));
+});
+
+/* 로컬 흑마법(AI 없이도 동작) */
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const rnd=seed=>()=>{seed=Math.imul(seed^seed>>>15,1|seed);seed^=seed+Math.imul(seed^seed>>>7,61|seed);return((seed^seed>>>14)>>>0)/4294967296};
+const VMAP={설렘:[340,70,72],피곤:[230,18,40],반짝:[50,90,62],차분:[200,30,55],장난:[20,85,60],몽환:[275,45,68],시크:[240,12,22],따뜻:[28,65,58],야근:[250,40,24],기대:[160,55,55]};
+const HUEW=[[15,'홍'],[35,'주홍'],[50,'호박색'],[65,'겨자색'],[90,'연두'],[150,'초록'],[185,'청록'],[210,'하늘색'],[240,'파랑'],[260,'남색'],[290,'보라'],[320,'자주'],[345,'분홍'],[361,'홍']];
+const PRE=['늦은 퇴근길','새벽 세 시','마감 직전','첫눈 오는 날의','식어버린 커피 속','저장 안 한 파일의','막차 떠난 정류장','고백 직전의','12월 31일의','레이어 맨 아래','숨김 처리된','최종의 최종','눈 감기 전의','연말 택시 안','두 번째 건배의'];
+const SPELL=['"이름을 부르는 순간, 너는 세상에 존재하게 된다."','"이 색은 화면보다 실물이 예쁘다."','"CMYK로 뽑으면 조금 슬퍼지는 색."','"한 번 보면 스포이드로 찍고 싶어진다."','"어떤 배경 위에서도 지지 않는 색."','"밤이 깊을수록 진해지는 색."','"채도는 낮아도 고집은 높은 색."','"투명도 100%로 오늘을 산다."'];
+const FORT=['2027 운세: 피드백이 한 번에 끝나는 날이 옵니다.','2027 운세: 기다리던 연락이 생각보다 빨리 옵니다.','2027 운세: 우연히 고른 것이 정답이 됩니다.','2027 운세: 쉬는 날이 하루 더 생깁니다. 아마도요.','2027 운세: 당신의 취향을 따라 하는 사람이 생깁니다.','2027 운세: 오래 미룬 일이 뜻밖에 술술 풀립니다.','2027 운세: 좋은 사람을 연말 파티에서 만납니다. 지금일 수도.'];
+const hsl2hex=(h,s,l)=>{s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return'#'+[0,8,4].map(n=>Math.round(f(n)*255).toString(16).padStart(2,'0')).join('').toUpperCase()};
+function local(name,vibes,hint){
+  const r=rnd(hash(name+'|'+vibes.join()+'|'+hint+'|'+Date.now()));
+  let h=r()*360,s=40+r()*40,l=35+r()*30;
+  if(vibes.length){const m=vibes.map(v=>VMAP[v]);h=m[0][0]+(r()-.5)*40;s=m.reduce((a,x)=>a+x[1],0)/m.length;l=m.reduce((a,x)=>a+x[2],0)/m.length;if(m[1])h=(m[0][0]+m[1][0])/2+(r()-.5)*30}
+  h=(h+360)%360;s=Math.max(8,Math.min(95,s+(r()-.5)*14));l=Math.max(16,Math.min(80,l+(r()-.5)*12));
+  const hw=HUEW.find(x=>h<x[0])[1];
+  const tone=s<22?'잿빛 ':l<30?'짙은 ':l>70?'옅은 ':'';
+  const pick=a=>a[Math.floor(r()*a.length)];
+  return{hex:hsl2hex(h,s,l),name:`${pick(PRE)} ${tone}${hw}`,spell:pick(SPELL),fortune:pick(FORT)};
+}
+
+const lum=hex=>{const c=[1,3,5].map(i=>{let v=parseInt(hex.slice(i,i+2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+/* 마법 이펙트: 떠다니는 별가루 + 소환 시 빨려드는 입자 + 터지는 불꽃 */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv=$('fx'),cx=cv.getContext('2d');let W=0,H=0,DPR=1,P=[],casting=false;
+const resize=()=>{DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)};
+resize();addEventListener('resize',resize);
+const curC=()=>getComputedStyle(document.documentElement).getPropertyValue('--c').trim()||'#7a5cff';
+const center=()=>{const r=$('card').getBoundingClientRect();return[r.left+r.width/2,r.top+r.width/2]};
+const dust=()=>({k:'d',x:Math.random()*W,y:H+10,vx:(Math.random()-.5)*.2,vy:-.2-Math.random()*.4,r:.6+Math.random()*1.4,a:0,life:1,c:null});
+if(!RM)for(let i=0;i<40;i++){const d=dust();d.y=Math.random()*H;P.push(d)}
+function burst(n){
+  if(RM)return;const[x,y]=center();const c=curC();
+  for(let i=0;i<n;i++){const t=Math.random()*Math.PI*2,s=2+Math.random()*7;P.push({k:'b',x,y,vx:Math.cos(t)*s,vy:Math.sin(t)*s-1.5,r:1+Math.random()*2.6,life:1,dec:.008+Math.random()*.012,c:Math.random()<.3?'#fff':c,star:Math.random()<.25})}
+}
+function pull(){
+  const[x,y]=center();const t=Math.random()*Math.PI*2,d=160+Math.random()*160;
+  P.push({k:'p',x:x+Math.cos(t)*d,y:y+Math.sin(t)*d,tx:x,ty:y,ang:t,dist:d,r:1+Math.random()*1.8,life:1,c:Math.random()<.5?'#fff':'#b9a8ff'});
+}
+const star=(x,y,r)=>{cx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?r*.35:r*2.2;cx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}cx.closePath();cx.fill()};
+function tick(){
+  cx.clearRect(0,0,W,H);
+  if(casting)for(let i=0;i<4;i++)pull();
+  if(P.filter(p=>p.k==='d').length<40&&Math.random()<.3)P.push(dust());
+  cx.globalCompositeOperation='lighter';
+  P=P.filter(p=>{
+    if(p.k==='d'){p.x+=p.vx;p.y+=p.vy;p.a=Math.min(.55,p.a+.01);cx.fillStyle=`rgba(220,210,255,${p.a*(.6+.4*Math.sin(p.y*.05))})`;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();return p.y>-10}
+    if(p.k==='p'){p.dist*=.93;p.ang+=.12;p.x=p.tx+Math.cos(p.ang)*p.dist;p.y=p.ty+Math.sin(p.ang)*p.dist;cx.fillStyle=p.c;cx.globalAlpha=Math.min(1,p.dist/60);cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();cx.globalAlpha=1;return p.dist>4}
+    p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+.06;p.life-=p.dec;
+    cx.globalAlpha=Math.max(0,p.life);cx.fillStyle=p.c;cx.shadowColor=p.c;cx.shadowBlur=10;
+    if(p.star)star(p.x,p.y,p.r);else{cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}
+    cx.shadowBlur=0;cx.globalAlpha=1;return p.life>0;
+  });
+  cx.globalCompositeOperation='source-over';
+  if(!RM)requestAnimationFrame(tick);
+}
+if(!RM)requestAnimationFrame(tick);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+function show(o,anim){
+  last=o;
+  document.documentElement.style.setProperty('--c',o.hex);
+  $('swl').style.color=lum(o.hex)>.4?'#16161c':'#fff';
+  $('cn').textContent=o.name;$('hx').textContent=o.hex;
+  $('who').textContent=o.who;$('sp').textContent=o.spell;$('ft').textContent=o.fortune;
+  if(anim){const c=$('card'),s=$('sw');c.classList.remove('pop');s.classList.remove('reveal');void c.offsetWidth;c.classList.add('pop');s.classList.add('reveal');setTimeout(()=>burst(140),120)}
+}
+function renderGrid(){
+  $('empty').style.display=hist.length?'none':'';$('clr').style.display=hist.length?'':'none';
+  const g=$('grid');g.innerHTML='';
+  hist.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='mini';b.type='button';
+    const sw=document.createElement('i');sw.style.background=o.hex;
+    const d=document.createElement('div'),n=document.createElement('b'),s=document.createElement('small');
+    n.textContent=o.name;s.textContent=`${o.hex} · ${o.person}`;
+    d.append(n,s);b.append(sw,d);b.addEventListener('click',()=>{show(o,true);window.scrollTo({top:0,behavior:'smooth'})});
+    g.append(b);
+  });
+}
+
+async function summon(){
+  if(busy)return;
+  const name=$('nm').value.trim()||'이름 모를 손님';const vibes=[...picked];const hint=$('hint').value.trim();
+  busy=true;$('go').disabled=true;$('go').textContent='소환 중…';$('msg').textContent='';
+  if(innerWidth<=760)$('stage').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
+  $('stage').classList.add('casting');casting=true;const t0=Date.now();
+  let o=null;
+  if(sample){
+    try{
+      const prompt=`너는 연말 파티의 '컬러 네이밍 흑마법사'다. 손님 한 명에게 '오늘 밤의 색'을 정해 주고 이름을 지어라.
+손님: ${name}
+분위기: ${vibes.join(', ')||'(없음)'}
+단서: ${hint||'(없음)'}
+규칙: 색 이름은 한국어 4~14자, 시적이고 위트 있게(예: "늦은 퇴근길 보라", "마감 직전 겨자색"). 분위기와 단서를 반영. 디자이너 감성.
+spell은 그 색을 설명하는 한 줄 주문(큰따옴표 포함, 30자 이내). fortune은 "2027 운세: "로 시작하는 유쾌한 한 줄(35자 이내), 무례하거나 부정적이지 않게.
+JSON만 출력: {"hex":"#RRGGBB","name":"...","spell":"...","fortune":"..."}`;
+      const v=await sample.json(prompt,{modelTier:'quick'});
+      if(v&&/^#[0-9a-fA-F]{6}$/.test(v.hex)&&v.name)o={hex:v.hex.toUpperCase(),name:String(v.name).slice(0,24),spell:String(v.spell||'').slice(0,60),fortune:String(v.fortune||'').slice(0,60)};
+    }catch(e){
+      if(e&&e.code==='not_granted'){sample=null;setMode()}
+      $('msg').textContent=e&&e.code==='rate_limited'?'흑마법사가 잠시 숨을 고르는 중이라 오프라인 주문으로 지었어요.':'';
+    }
+  }
+  if(!o)o=local(name,vibes,hint);
+  if(!RM){const wait=1600-(Date.now()-t0);if(wait>0)await sleep(wait)}
+  casting=false;$('stage').classList.remove('casting');
+  o.person=name;o.who=`${name}님의 오늘 밤 색`;
+  hist.unshift(o);save();show(o,true);renderGrid();
+  busy=false;$('go').disabled=false;$('go').textContent='색 소환하기';
+}
+function setMode(){$('mode').textContent=sample?'Claude가 이름을 지어 줍니다. 처음 한 번은 사용 허락을 물어요.':'흑마법사가 분위기를 읽고 이름을 지어 드려요. 몇 번이든 다시 소환할 수 있어요.'}
+
+$('f').addEventListener('submit',e=>{e.preventDefault();summon()});
+$('again').addEventListener('click',summon);
+$('cp').addEventListener('click',async()=>{
+  const o=last||{name:$('cn').textContent,hex:$('hx').textContent,who:$('who').textContent,spell:$('sp').textContent,fortune:$('ft').textContent};
+  const t=`${o.who}\n${o.name} (${o.hex})\n${o.spell}\n${o.fortune}\n— 컬러 네이밍의 흑마법사 #0B0B0F`;
+  try{await navigator.clipboard.writeText(t);$('msg').textContent='복사했어요.'}catch(e){$('msg').textContent='복사가 막혀 있어요. 카드 화면을 캡처해 주세요.'}
+});
+$('clr').addEventListener('click',()=>{
+  if($('clr').dataset.sure){hist=[];save();renderGrid();$('clr').textContent='모두 지우기';delete $('clr').dataset.sure}
+  else{$('clr').dataset.sure='1';$('clr').textContent='정말 지울까요? 한 번 더 누르기';setTimeout(()=>{$('clr').textContent='모두 지우기';delete $('clr').dataset.sure},3000)}
+});
+
+renderGrid();setMode();
+document.documentElement.style.setProperty('--c','#0B0B0F');$('swl').style.color='#fff';
+if(window.claude&&claude.use){claude.use('sample').then(s=>{sample=s;setMode()}).catch(()=>{sample=null;setMode()})}else setMode();
+}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
