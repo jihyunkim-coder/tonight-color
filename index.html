@@ -63,6 +63,7 @@ button,input{font:inherit}
 .ring{position:absolute;z-index:-1;top:50%;left:50%;width:min(130%,560px);aspect-ratio:1;translate:-50% -58%;color:var(--c);opacity:.35;pointer-events:none;transition:opacity .5s,color .6s;filter:drop-shadow(0 0 12px var(--c))}
 .ring svg{width:100%;height:100%;animation:spin 60s linear infinite}
 .ring .inner{transform-origin:50% 50%;animation:spin 40s linear infinite reverse}
+.ring{display:none}
 .stage.casting .ring{opacity:1}
 .stage.casting .ring svg{animation-duration:3s}
 .stage.casting .ring .inner{animation-duration:2s}
@@ -74,14 +75,13 @@ button,input{font:inherit}
 @keyframes flash{from{opacity:1;clip-path:circle(0% at 50% 50%)}40%{opacity:.9;clip-path:circle(80% at 50% 50%)}to{opacity:0;clip-path:circle(100% at 50% 50%)}}
 .card.pop .sw{animation:ink 1s cubic-bezier(.2,.8,.2,1)}
 @keyframes ink{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
-.card.pop{box-shadow:0 30px 60px -20px rgba(0,0,0,.7),0 0 80px -10px var(--c)}
 #fx{position:fixed;top:0;left:0;width:100vw;height:100lvh;pointer-events:none;z-index:5;transform:translateZ(0)}
 .main,.col,.top{overflow-x:clip}
 
 .card{width:min(100%,400px);background:#f6f5f1;color:#16161c;border-radius:6px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06)}
 .card.pop{animation:pop .7s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes pop{from{transform:translateY(24px) rotate(-3deg);opacity:0}to{transform:none;opacity:1}}
-.sw{aspect-ratio:1/1;background:var(--c);display:flex;align-items:flex-end;padding:18px;transition:background .6s}
+.sw{aspect-ratio:1/1;background:var(--c);display:flex;align-items:flex-end;padding:18px;transition:background .6s;margin:12px 12px 0;border-radius:3px;box-shadow:inset 0 0 0 1.5px rgba(22,22,28,.22)}
 .sw span{font-size:13px;opacity:.85}
 .meta{padding:16px 18px 20px}
 .cname{font-size:clamp(26px,5vw,34px);line-height:1.1;margin:0 0 4px;text-wrap:balance}
@@ -154,7 +154,7 @@ button,input{font:inherit}
 .colh h2{font-size:24px;margin:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:16px}
 .mini{background:#f6f5f1;color:#16161c;border-radius:5px;overflow:hidden;border:0;padding:0;text-align:left;cursor:pointer}
-.mini i{display:block;aspect-ratio:4/3}
+.mini i{display:block;aspect-ratio:4/3;margin:8px 8px 0;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(22,22,28,.22)}
 .mini div{padding:8px 10px 10px}
 .mini b{display:block;font-family:"Gowun Batang",serif;font-size:15px;line-height:1.25}
 .mini small{font-size:13px;color:#55535f}
