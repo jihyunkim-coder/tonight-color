@@ -75,8 +75,8 @@ button,input{font:inherit}
 @keyframes flash{from{opacity:1;clip-path:circle(0% at 50% 50%)}40%{opacity:.9;clip-path:circle(80% at 50% 50%)}to{opacity:0;clip-path:circle(100% at 50% 50%)}}
 .card.pop .sw{animation:ink 1s cubic-bezier(.2,.8,.2,1)}
 @keyframes ink{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
-#fx{position:fixed;top:0;left:0;width:100vw;height:100lvh;pointer-events:none;z-index:5;transform:translateZ(0)}
-.main,.col,.top{overflow-x:clip}
+#fx{position:fixed;top:0;left:0;width:100vw;height:100lvh;pointer-events:none;z-index:0;transform:translateZ(0)}
+.main,.col,.top{overflow-x:clip;position:relative;z-index:1}
 
 .card{width:min(100%,400px);background:#f6f5f1;color:#16161c;border-radius:6px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06)}
 .card.pop{animation:pop .7s cubic-bezier(.2,.9,.3,1.2)}
