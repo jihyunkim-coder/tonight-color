@@ -160,9 +160,10 @@ button,input{font:inherit}
 .mini small{margin-top:auto;font-size:13px;color:#55535f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .empty{color:var(--mute);margin:16px 0 0}
 </style>
-<section class="col">
+<section class="col" id="col" hidden>
   <div class="colh">
-    <h2>오늘 이름 붙인 색들</h2>
+    <h2>오늘 이름 붙인 색들 <small style="font-size:13px;color:var(--mute);font-family:'IBM Plex Sans KR',sans-serif;font-weight:400">· 관리자 전용</small></h2>
+    <button class="ghost" id="lock" type="button">관리자 보기 끄기</button>
   </div>
   <div class="grid" id="grid"></div>
   <p class="empty" id="empty">아직 소환한 색이 없어요. 첫 손님의 색을 지어 주세요.</p>
@@ -400,6 +401,12 @@ $('cp').addEventListener('click',async()=>{
   finally{btn.disabled=false}
 });
 
+/* 기록은 관리자만: ?owner=KEY 로 한 번 열면 이 기기에서 계속 보임 */
+const OWN='colormage.owner',OK='f9a1945000b1';
+try{const q=new URLSearchParams(location.search);if(q.get('owner')===OK){localStorage.setItem(OWN,'1');q.delete('owner');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}
+const isOwner=()=>{try{return localStorage.getItem(OWN)==='1'}catch(e){return false}};
+$('col').hidden=!isOwner();
+$('lock').addEventListener('click',()=>{try{localStorage.removeItem(OWN)}catch(e){}$('col').hidden=true});
 renderGrid();setMode();
 document.documentElement.style.setProperty('--c','#0B0B0F');$('swl').style.color='#fff';
 if(window.claude&&claude.use){claude.use('sample').then(s=>{sample=s;setMode()}).catch(()=>{sample=null;setMode()})}else setMode();
