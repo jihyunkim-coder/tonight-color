@@ -105,8 +105,8 @@ button,input{font:inherit}
       <div class="chips" id="vibes"></div>
     </div>
     <div>
-      <label for="hint">한마디 단서</label>
-      <input class="inp" id="hint" maxlength="40" placeholder="예: 오늘 빨간 목도리, 야근하고 옴">
+      <label for="hint">남기고 싶은 말</label>
+      <input class="inp" id="hint" maxlength="40" placeholder="예: 올 한 해 정말 고생 많았어요!">
     </div>
     <button class="go" id="go" type="submit">색 소환하기</button>
     <p class="note" id="mode">흑마법사가 이름을 짓는 중입니다.</p>
@@ -316,8 +316,8 @@ async function summon(){
       const prompt=`너는 연말 파티의 '컬러 네이밍 흑마법사'다. 손님 한 명에게 '오늘의 색'을 정해 주고 이름을 지어라.
 손님: ${name}
 분위기: ${vibes.join(', ')||'(없음)'}
-단서: ${hint||'(없음)'}
-규칙: 색 이름은 한국어 4~14자, 시적이고 위트 있게(예: "늦은 퇴근길 보라", "마감 직전 겨자색"). 분위기와 단서를 반영. 디자이너 감성.
+남긴 말: ${hint||'(없음)'}
+규칙: 색 이름은 한국어 4~14자, 시적이고 위트 있게(예: "늦은 퇴근길 보라", "마감 직전 겨자색"). 분위기와 남긴 말을 반영. 디자이너 감성.
 spell은 그 색을 설명하는 한 줄 주문(큰따옴표 포함, 30자 이내). fortune은 "2027 운세: "로 시작하는 유쾌한 한 줄(35자 이내), 무례하거나 부정적이지 않게.
 JSON만 출력: {"hex":"#RRGGBB","name":"...","spell":"...","fortune":"..."}`;
       const v=await sample.json(prompt,{modelTier:'quick'});
@@ -328,6 +328,7 @@ JSON만 출력: {"hex":"#RRGGBB","name":"...","spell":"...","fortune":"..."}`;
     }
   }
   if(!o)o=local(name,vibes,hint);
+  if(hint)o.spell=`"${hint}"`; /* 카드의 따옴표 문구 = 손님이 남긴 말 (비우면 흑마법사 주문) */
   if(!RM){const wait=1600-(Date.now()-t0);if(wait>0)await sleep(wait)}
   casting=false;$('stage').classList.remove('casting');
   o.person=name;o.who=`${name}님의 오늘의 색`;
