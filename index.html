@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>오늘 밤의 당신 색</title>
-<meta name="description" content="컬러 네이밍의 흑마법사가 오늘 밤의 색과 이름을 지어 드립니다.">
+<title>오늘, 당신의 색</title>
+<meta name="description" content="컬러 네이밍의 흑마법사가 오늘의 색과 이름을 지어 드립니다.">
 <meta name="theme-color" content="#0B0B0F">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -12,9 +12,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="오늘 밤 색">
-<meta property="og:title" content="오늘 밤의 당신 색">
-<meta property="og:description" content="컬러 네이밍의 흑마법사가 오늘 밤의 색과 이름을 지어 드립니다.">
+<meta name="apple-mobile-web-app-title" content="오늘의 색">
+<meta property="og:title" content="오늘, 당신의 색">
+<meta property="og:description" content="컬러 네이밍의 흑마법사가 오늘의 색과 이름을 지어 드립니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -43,7 +43,7 @@ button,input{font:inherit}
 .top b{color:var(--ink);font-weight:600}
 </style>
 <header class="top">
-  <h1>오늘 밤의 당신 색</h1>
+  <h1>오늘, 당신의 색</h1>
   <p>컬러 네이밍의 흑마법사 <b>#0B0B0F</b>가 당신에게 색 이름을 하나 지어 드립니다.</p>
 </header>
 
@@ -101,11 +101,11 @@ button,input{font:inherit}
       <input class="inp" id="nm" maxlength="20" placeholder="예: 김민지" autocomplete="off">
     </div>
     <div>
-      <label>오늘 밤 분위기 <small>(최대 2개)</small></label>
+      <label>오늘의 분위기 <small>(최대 2개)</small></label>
       <div class="chips" id="vibes"></div>
     </div>
     <div>
-      <label for="hint">한마디 단서 <small>(선택)</small></label>
+      <label for="hint">한마디 단서</label>
       <input class="inp" id="hint" maxlength="40" placeholder="예: 오늘 빨간 목도리, 야근하고 옴">
     </div>
     <button class="go" id="go" type="submit">색 소환하기</button>
@@ -141,7 +141,7 @@ button,input{font:inherit}
       </div>
     </article>
     <div class="acts">
-      <button class="ghost" id="cp" type="button">문구 복사</button>
+      <button class="ghost" id="cp" type="button">결과 저장</button>
       <button class="ghost" id="again" type="button">다시 소환</button>
     </div>
     <p class="msg" id="msg"></p>
@@ -162,7 +162,7 @@ button,input{font:inherit}
 </style>
 <section class="col">
   <div class="colh">
-    <h2>오늘 밤 이름 붙인 색들</h2>
+    <h2>오늘 이름 붙인 색들</h2>
     <button class="ghost" id="clr" type="button">모두 지우기</button>
   </div>
   <div class="grid" id="grid"></div>
@@ -276,7 +276,7 @@ async function summon(){
   let o=null;
   if(sample){
     try{
-      const prompt=`너는 연말 파티의 '컬러 네이밍 흑마법사'다. 손님 한 명에게 '오늘 밤의 색'을 정해 주고 이름을 지어라.
+      const prompt=`너는 연말 파티의 '컬러 네이밍 흑마법사'다. 손님 한 명에게 '오늘의 색'을 정해 주고 이름을 지어라.
 손님: ${name}
 분위기: ${vibes.join(', ')||'(없음)'}
 단서: ${hint||'(없음)'}
@@ -293,7 +293,7 @@ JSON만 출력: {"hex":"#RRGGBB","name":"...","spell":"...","fortune":"..."}`;
   if(!o)o=local(name,vibes,hint);
   if(!RM){const wait=1600-(Date.now()-t0);if(wait>0)await sleep(wait)}
   casting=false;$('stage').classList.remove('casting');
-  o.person=name;o.who=`${name}님의 오늘 밤 색`;
+  o.person=name;o.who=`${name}님의 오늘의 색`;
   hist.unshift(o);save();show(o,true);renderGrid();
   busy=false;$('go').disabled=false;$('go').textContent='색 소환하기';
 }
@@ -301,10 +301,60 @@ function setMode(){$('mode').textContent=sample?'Claude가 이름을 지어 줍�
 
 $('f').addEventListener('submit',e=>{e.preventDefault();summon()});
 $('again').addEventListener('click',summon);
+// 결과 카드를 PNG 이미지로 그려서 저장 (모바일은 공유 시트 → 사진 저장, PC는 다운로드)
+function wrapLines(ctx,text,maxW){
+  const out=[];let line='';
+  for(const ch of String(text)){
+    if(ctx.measureText(line+ch).width>maxW&&line){out.push(line);line=ch.trimStart()}else line+=ch;
+  }
+  if(line)out.push(line);return out;
+}
+async function drawResult(o){
+  try{await document.fonts.ready}catch(e){}
+  const S='"Gowun Batang",serif',N='"IBM Plex Sans KR",system-ui,sans-serif';
+  const W=1080,CW=800,CX=(W-CW)/2,PAD=24,SW=CW-PAD*2,TX=CX+44,TW=CW-88;
+  const m=document.createElement('canvas').getContext('2d');
+  m.font=`700 64px ${S}`;const nameL=wrapLines(m,o.name,TW);
+  m.font=`400 32px ${S}`;const spellL=wrapLines(m,o.spell,TW);
+  m.font=`400 30px ${N}`;const fortL=wrapLines(m,o.fortune,TW);
+  const metaH=36+nameL.length*72+8+40+30+44+28+spellL.length*46+14+fortL.length*44+40;
+  const CH=PAD+SW+metaH,TOP=120,H=TOP+CH+150;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#0B0B0F';x.fillRect(0,0,W,H);
+  const g=x.createRadialGradient(W/2,TOP+SW/2,40,W/2,TOP+SW/2,W*.8);
+  g.addColorStop(0,o.hex+'66');g.addColorStop(1,'#0B0B0F00');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='#f6f5f1';x.beginPath();x.roundRect(CX,TOP,CW,CH,14);x.fill();
+  x.fillStyle=o.hex;x.beginPath();x.roundRect(CX+PAD,TOP+PAD,SW,SW,6);x.fill();
+  x.strokeStyle='rgba(22,22,28,.22)';x.lineWidth=3;x.stroke();
+  x.fillStyle=lum(o.hex)>.4?'rgba(22,22,28,.85)':'rgba(255,255,255,.85)';
+  x.font=`400 26px ${N}`;x.textBaseline='alphabetic';x.fillText('PANTONE® 아님 · 흑마법 인증',CX+PAD+36,TOP+PAD+SW-36);
+  let y=TOP+PAD+SW+36;x.textBaseline='top';
+  x.fillStyle='#16161c';x.font=`700 64px ${S}`;nameL.forEach(l=>{x.fillText(l,TX,y);y+=72});
+  y+=8;x.fillStyle='#55535f';x.font=`400 30px ${N}`;x.fillText(o.hex,TX,y);y+=40+30;
+  x.fillStyle='#16161c';x.fillText(o.who,TX,y);y+=44+14;
+  x.strokeStyle='#dddbd3';x.lineWidth=2;x.beginPath();x.moveTo(TX,y);x.lineTo(TX+TW,y);x.stroke();y+=14;
+  x.font=`400 32px ${S}`;spellL.forEach(l=>{x.fillText(l,TX,y);y+=46});
+  y+=14;x.fillStyle='#3d3b46';x.font=`400 30px ${N}`;fortL.forEach(l=>{x.fillText(l,TX,y);y+=44});
+  x.fillStyle='#9a98a8';x.font=`400 28px ${N}`;x.textAlign='center';x.fillText('컬러 네이밍의 흑마법사 #0B0B0F',W/2,TOP+CH+60);
+  return new Promise(r=>c.toBlob(r,'image/png'));
+}
 $('cp').addEventListener('click',async()=>{
   const o=last||{name:$('cn').textContent,hex:$('hx').textContent,who:$('who').textContent,spell:$('sp').textContent,fortune:$('ft').textContent};
-  const t=`${o.who}\n${o.name} (${o.hex})\n${o.spell}\n${o.fortune}\n— 컬러 네이밍의 흑마법사 #0B0B0F`;
-  try{await navigator.clipboard.writeText(t);$('msg').textContent='복사했어요.'}catch(e){$('msg').textContent='복사가 막혀 있어요. 카드 화면을 캡처해 주세요.'}
+  const btn=$('cp');btn.disabled=true;
+  try{
+    const blob=await drawResult(o);if(!blob)throw new Error('no blob');
+    const fname=`오늘의색_${String(o.name).replace(/[\\/:*?"<>|\s]+/g,'_')}.png`;
+    const file=new File([blob],fname,{type:'image/png'});
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:o.name});$('msg').textContent='저장했어요.';return}
+      catch(e){if(e&&e.name==='AbortError'){$('msg').textContent='';return}}
+    }
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=fname;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    $('msg').textContent='이미지로 저장했어요.';
+  }catch(e){$('msg').textContent='저장이 막혀 있어요. 카드 화면을 캡처해 주세요.'}
+  finally{btn.disabled=false}
 });
 $('clr').addEventListener('click',()=>{
   if($('clr').dataset.sure){hist=[];save();renderGrid();$('clr').textContent='모두 지우기';delete $('clr').dataset.sure}

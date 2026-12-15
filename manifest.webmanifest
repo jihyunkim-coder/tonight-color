@@ -1,7 +1,7 @@
 {
-  "name": "오늘 밤의 당신 색",
-  "short_name": "오늘 밤 색",
-  "description": "컬러 네이밍의 흑마법사가 오늘 밤의 색과 이름을 지어 드립니다.",
+  "name": "오늘, 당신의 색",
+  "short_name": "오늘의 색",
+  "description": "컬러 네이밍의 흑마법사가 오늘의 색과 이름을 지어 드립니다.",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
