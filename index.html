@@ -27,7 +27,7 @@
 *{box-sizing:border-box;min-width:0}
 html{overflow-x:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}body{overflow-x:clip;overscroll-behavior:none}
 html{touch-action:manipulation}
-body{position:relative;width:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+body{position:relative;width:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);word-break:keep-all;overflow-wrap:break-word}
 h1,h2,.cname{font-family:"Gowun Batang",serif;font-weight:700}
 button,input{font:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
@@ -153,17 +153,16 @@ button,input{font:inherit}
 .colh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:20px}
 .colh h2{font-size:24px;margin:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:16px}
-.mini{background:#f6f5f1;color:#16161c;border-radius:5px;overflow:hidden;border:0;padding:0;text-align:left;cursor:pointer}
-.mini i{display:block;aspect-ratio:4/3;margin:8px 8px 0;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(22,22,28,.22)}
-.mini div{padding:8px 10px 10px}
-.mini b{display:block;font-family:"Gowun Batang",serif;font-size:15px;line-height:1.25}
-.mini small{font-size:13px;color:#55535f}
+.mini{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;height:100%;background:#f6f5f1;color:#16161c;border-radius:5px;overflow:hidden;border:0;padding:0;text-align:left;cursor:pointer;font:inherit}
+.mini i{display:block;flex:none;aspect-ratio:4/3;margin:8px 8px 0;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(22,22,28,.22)}
+.mini div{flex:1;display:flex;flex-direction:column;gap:4px;padding:8px 10px 10px}
+.mini b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.5em;font-family:"Gowun Batang",serif;font-size:15px;line-height:1.25}
+.mini small{margin-top:auto;font-size:13px;color:#55535f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .empty{color:var(--mute);margin:16px 0 0}
 </style>
 <section class="col">
   <div class="colh">
     <h2>오늘 이름 붙인 색들</h2>
-    <button class="ghost" id="clr" type="button">모두 지우기</button>
   </div>
   <div class="grid" id="grid"></div>
   <p class="empty" id="empty">아직 소환한 색이 없어요. 첫 손님의 색을 지어 주세요.</p>
@@ -292,7 +291,7 @@ function show(o,anim){
   if(anim){const c=$('card'),s=$('sw');c.classList.remove('pop');s.classList.remove('reveal');void c.offsetWidth;c.classList.add('pop');s.classList.add('reveal');setTimeout(()=>burst(140),120)}
 }
 function renderGrid(){
-  $('empty').style.display=hist.length?'none':'';$('clr').style.display=hist.length?'':'none';
+  $('empty').style.display=hist.length?'none':'';
   const g=$('grid');g.innerHTML='';
   hist.forEach((o,i)=>{
     const b=document.createElement('button');b.className='mini';b.type='button';
@@ -340,10 +339,16 @@ function setMode(){$('mode').textContent=sample?'Claude가 이름을 지어 줍�
 $('f').addEventListener('submit',e=>{e.preventDefault();summon()});
 $('again').addEventListener('click',summon);
 // 결과 카드를 PNG 이미지로 그려서 저장 (모바일은 공유 시트 → 사진 저장, PC는 다운로드)
+/* 화면과 같게 단어(띄어쓰기) 단위로 줄바꿈, 한 단어가 너무 길 때만 글자 단위로 자름 */
 function wrapLines(ctx,text,maxW){
   const out=[];let line='';
-  for(const ch of String(text)){
-    if(ctx.measureText(line+ch).width>maxW&&line){out.push(line);line=ch.trimStart()}else line+=ch;
+  const fits=t=>ctx.measureText(t).width<=maxW;
+  for(const word of String(text).split(/\s+/).filter(Boolean)){
+    const next=line?line+' '+word:word;
+    if(fits(next)){line=next;continue}
+    if(line)out.push(line);
+    line='';
+    for(const ch of word){if(!fits(line+ch)&&line){out.push(line);line=ch}else line+=ch}
   }
   if(line)out.push(line);return out;
 }
@@ -393,10 +398,6 @@ $('cp').addEventListener('click',async()=>{
     $('msg').textContent='이미지로 저장했어요.';
   }catch(e){$('msg').textContent='저장이 막혀 있어요. 카드 화면을 캡처해 주세요.'}
   finally{btn.disabled=false}
-});
-$('clr').addEventListener('click',()=>{
-  if($('clr').dataset.sure){hist=[];save();renderGrid();$('clr').textContent='모두 지우기';delete $('clr').dataset.sure}
-  else{$('clr').dataset.sure='1';$('clr').textContent='정말 지울까요? 한 번 더 누르기';setTimeout(()=>{$('clr').textContent='모두 지우기';delete $('clr').dataset.sure},3000)}
 });
 
 renderGrid();setMode();
